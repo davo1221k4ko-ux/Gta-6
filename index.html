@@ -1,1 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090812">
+<meta name="description" content="Unofficial GTA VI-style browser prank by MR ROBOT.">
+<title>Grand Theft Auto VI — Browser Edition</title>
+<style>
+:root{--pink:#ff58ad;--gold:#ffd86b;--cyan:#7deaff;--ink:#090812;--u:1vmin;--brightness:1}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#05050a;color:#fff;font-family:Arial,Helvetica,sans-serif;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{position:fixed;inset:0;width:100vw;height:100vh;overflow:hidden;background:#05050a;filter:brightness(var(--brightness))}
+.screen{position:absolute;inset:0;display:none;overflow:hidden}
+.screen.on{display:block;animation:fadeIn .55s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.015);animation:slowDrift 28s ease-in-out infinite alternate}
+@keyframes slowDrift{to{transform:scale(1.075)}}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,17,.83),rgba(5,5,15,.28) 57%,rgba(5,5,15,.22)),linear-gradient(0deg,rgba(3,4,12,.82),transparent 46%,rgba(3,4,12,.12))}
+.display{font-family:Impact,"Arial Narrow Bold",sans-serif;text-transform:uppercase;letter-spacing:.035em;line-height:.95}
+/* Main menu */
+.brand{position:absolute;left:5%;top:6%;font-size:clamp(23px,5.4vw,76px);line-height:.9;text-shadow:0 4px 22px #000}
+.brand span{display:block;color:#fff;font-size:.42em;letter-spacing:.32em;margin-top:12px}
+.edition{position:absolute;right:4%;top:5%;text-align:right;font-size:clamp(10px,1.35vw,17px);letter-spacing:.2em;color:#fff;text-shadow:0 2px 8px #000;line-height:1.6}
+.menu{position:absolute;left:5%;bottom:10%;display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:min(390px,50vw)}
+.menu-btn{width:100%;min-height:52px;padding:11px 20px;text-align:left;text-transform:uppercase;font-weight:900;font-size:clamp(15px,2.3vw,24px);letter-spacing:.08em;background:rgba(7,8,19,.73);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(8px);transition:.18s}
+.menu-btn:active{transform:translateX(6px)}
+.menu-btn.primary{background:linear-gradient(100deg,rgba(255,82,164,.94),rgba(255,164,103,.94));border-color:#fff;box-shadow:0 0 28px rgba(255,83,170,.3)}
+.menu-btn .arrow{float:right;font-size:1.2em}
+.footer-note{position:absolute;left:5%;bottom:3%;font-size:clamp(9px,1.1vw,13px);letter-spacing:.1em;color:rgba(255,255,255,.7);text-shadow:0 1px 5px #000}
+/* Settings */
+#settings{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;padding:clamp(14px,4vh,40px) clamp(18px,7vw,100px);background:rgba(6,6,17,.96);backdrop-filter:blur(16px)}
+#settings.open{display:flex}
+.settings-head{display:flex;align-items:center;gap:20px;border-bottom:1px solid rgba(255,255,255,.22);padding-bottom:14px}
+.settings-head h2{font-size:clamp(24px,4vw,42px);letter-spacing:.08em}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.tabs button{padding:11px 15px;border-bottom:3px solid transparent;opacity:.65;font-size:clamp(12px,1.5vw,17px);font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.tabs button.selected{opacity:1;border-color:var(--pink);color:#fff}
+.done{border:1px solid #fff!important;border-radius:4px;opacity:1!important}
+#settingsContent{flex:1;overflow:auto;padding:12px 0 20px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:clamp(48px,8vh,68px);border-bottom:1px solid rgba(255,255,255,.12);font-size:clamp(14px,2vw,20px)}
+.setting-row .label{font-weight:700;letter-spacing:.04em}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:40px;height:37px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);font-size:24px;border-radius:4px}
+.stepper button:active{background:var(--pink)}
+.stepper strong{min-width:clamp(92px,13vw,150px);text-align:center;color:var(--gold);font-size:clamp(13px,1.8vw,18px);letter-spacing:.06em}
+.control-layout{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,.9fr);gap:22px;align-items:center}
+.controller-card{margin-top:14px;padding:18px;border:1px solid rgba(125,234,255,.38);border-radius:12px;background:linear-gradient(145deg,rgba(125,234,255,.09),rgba(255,88,173,.06))}
+.controller-title{font-size:12px;letter-spacing:.2em;color:var(--cyan);margin-bottom:12px;font-weight:800}
+.gamepad{position:relative;margin:0 auto;width:min(100%,320px);height:125px;background:linear-gradient(145deg,#333746,#121521);border:2px solid #697080;border-radius:48px 48px 60px 60px;box-shadow:inset 0 6px 12px #ffffff12,0 10px 22px #0008;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.stick{position:absolute;width:31px;height:31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#777e8e,#151923 65%);border:2px solid #747c8f;bottom:22px}
+.stick.left{left:25%}.stick.right{right:24%}
+.dpad{position:absolute;left:10%;top:37px;width:42px;height:42px}
+.dpad:before,.dpad:after{content:"";position:absolute;background:#aeb4c0;border-radius:3px}
+.dpad:before{width:42px;height:14px;top:14px}.dpad:after{width:14px;height:42px;left:14px}
+.buttons{position:absolute;right:9%;top:32px;width:58px;height:58px}
+.buttons i{position:absolute;width:17px;height:17px;border-radius:50%;background:#e9d46a;box-shadow:inset 0 2px 3px #fff8}
+.buttons i:nth-child(1){left:20px;top:0}.buttons i:nth-child(2){right:0;top:20px;background:#ff6b81}.buttons i:nth-child(3){left:20px;bottom:0;background:#77d7a8}.buttons i:nth-child(4){left:0;top:20px;background:#78a8ff}
+.pad-caption{text-align:center;margin-top:10px;color:rgba(255,255,255,.65);font-size:11px;letter-spacing:.12em}
+/* Loading screen */
+#loading .shade{background:linear-gradient(90deg,rgba(3,4,12,.8),rgba(3,4,12,.3)),linear-gradient(0deg,rgba(3,4,12,.94),transparent 58%,rgba(3,4,12,.52))}
+.load-title{position:absolute;top:7%;left:5%;font-size:clamp(24px,5vw,58px);text-shadow:0 3px 15px #000}
+.load-title small{display:block;font:700 clamp(11px,1.55vw,17px) Arial,sans-serif;letter-spacing:.25em;margin-top:12px;color:rgba(255,255,255,.8)}
+.loading-panel{position:absolute;left:5%;right:5%;bottom:7%;max-width:1050px}
+.load-top{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.load-task{font-size:clamp(15px,2.5vw,25px);font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+#percent{font-size:clamp(26px,5vw,54px);color:var(--gold)}
+.bar{height:13px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.24);margin:12px 0 10px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff5aa8,#ffb56d);box-shadow:0 0 18px #ff5aa888;transition:width .1s linear}
+.load-meta{display:flex;justify-content:space-between;gap:14px;font-size:clamp(10px,1.35vw,15px);letter-spacing:.08em;color:rgba(255,255,255,.82)}
+#loadingTip{margin-top:13px;font-size:clamp(10px,1.3vw,14px);color:rgba(255,255,255,.62);letter-spacing:.04em}
+/* Cinematic */
+#cinematic{background:#000}
+#gameVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.video-top{position:absolute;top:3%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:center;pointer-events:none;text-shadow:0 2px 8px #000;font-size:clamp(11px,1.5vw,17px);letter-spacing:.12em}
+.video-top button{pointer-events:auto;border:1px solid #fff;background:#090812bb;padding:10px 14px;font-size:12px;font-weight:800;letter-spacing:.1em}
+.video-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:#06060cdd;text-align:center;padding:20px}
+.video-fallback.show{display:flex}
+.video-fallback h2{font-size:clamp(22px,4vw,38px)}
+.video-fallback button{padding:13px 22px;background:var(--pink);font-weight:900;letter-spacing:.1em;border-radius:4px}
+/* Reveal */
+#prank .bg{object-position:center}
+#prank .shade{background:linear-gradient(0deg,rgba(5,5,12,.94),rgba(5,5,12,.12) 47%,rgba(5,5,12,.22))}
+.prank-title{position:absolute;top:7%;left:4%;right:4%;text-align:center;font-size:clamp(32px,8vw,92px);color:#fff;text-shadow:0 4px 0 #5b174e,0 8px 25px #000;animation:pop .65s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
+.mr-tag{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:clamp(15px,3vw,28px);font-weight:900;letter-spacing:.45em;color:var(--gold);text-shadow:0 3px 12px #000}
+.socials{position:absolute;left:5%;right:5%;bottom:11%;display:flex;justify-content:center;gap:15px;flex-wrap:wrap}
+.social{min-width:min(245px,42vw);padding:14px 18px;text-decoration:none;text-align:center;border-radius:7px;font-size:clamp(13px,1.8vw,19px);font-weight:900;letter-spacing:.07em;box-shadow:0 8px 22px #0008;transition:transform .15s}
+.social:active{transform:scale(.96)}
+.social b{display:block;font-size:1.2em;margin-bottom:5px}
+.tiktok{background:#101014;color:#fff;border:1px solid #25f4ee;box-shadow:4px 4px 0 #fe2c55,0 8px 22px #0008}
+.snap{background:#fffc00;color:#111}
+.prank-foot{position:absolute;left:3%;right:3%;bottom:2.5%;text-align:center;color:rgba(255,255,255,.8);font-size:clamp(9px,1.2vw,13px);letter-spacing:.12em;text-shadow:0 2px 8px #000}
+.confetti{position:absolute;top:-5%;width:8px;height:13px;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{top:110%;transform:rotate(720deg)}}
+@media(max-width:650px){.brand{top:4%;font-size:8vw}.edition{top:4%;font-size:9px}.menu{bottom:9%;width:55vw;gap:8px}.menu-btn{min-height:44px;padding:9px 12px;font-size:14px}.settings-head{align-items:flex-start;flex-direction:column;gap:8px}.tabs{margin-left:0}.control-layout{grid-template-columns:1fr}.controller-card{display:none}.setting-row{min-height:45px}.stepper button{width:34px;height:32px}.stepper strong{min-width:88px}.prank-title{top:5%}.mr-tag{top:19%}.socials{bottom:8%;gap:9px}.social{min-width:42%;padding:11px 8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="start" class="screen on">
+    <img class="bg" src="assets/gta.webp" alt="">
+    <div class="shade"></div>
+    <div class="brand display">GRAND THEFT AUTO VI<span>BROWSER CLOUD EDITION</span></div>
+    <div class="edition">LEONIDA<br>ONLINE SERVICES<br>● CONNECTED</div>
+    <div class="menu">
+      <button class="menu-btn primary" id="playBtn">▶ &nbsp; PLAY <span class="arrow">›</span></button>
+      <button class="menu-btn" id="settingsBtn">⚙ &nbsp; SETTINGS <span class="arrow">›</span></button>
+    </div>
+    <div class="footer-note">UNOFFICIAL FAN-MADE BROWSER EXPERIENCE</div>
+    <div id="settings">
+      <div class="settings-head">
+        <h2 class="display">Settings</h2>
+        <div class="tabs">
+          <button class="selected" data-tab="Display">Display</button>
+          <button data-tab="Audio">Audio</button>
+          <button data-tab="Controls">Controls</button>
+          <button class="done" id="doneBtn">Done ✕</button>
+        </div>
+      </div>
+      <div id="settingsContent"></div>
+    </div>
+  </section>
 
+  <section id="loading" class="screen">
+    <img class="bg" src="assets/gta.webp" alt="">
+    <div class="shade"></div>
+    <div class="load-title display">Preparing Grand Theft Auto VI<small>PLEASE KEEP THIS PAGE OPEN</small></div>
+    <div class="loading-panel">
+      <div class="load-top"><div class="load-task" id="loadTask">Connecting to Rockstar services...</div><div id="percent" class="display">0%</div></div>
+      <div class="bar"><div id="fill"></div></div>
+      <div class="load-meta"><span id="loadDetail">Checking game files</span><span id="timeLeft">00:30 remaining</span></div>
+      <div id="loadingTip">Optimizing graphics for your device...</div>
+    </div>
+  </section>
+
+  <section id="cinematic" class="screen">
+    <video id="gameVideo" playsinline webkit-playsinline preload="auto" muted>
+      <source src="assets/video.mp4" type="video/mp4">
+    </video>
+    <div class="video-top"><span>GRAND THEFT AUTO VI · INTRO CINEMATIC</span><button id="soundBtn">🔇 ENABLE SOUND</button></div>
+    <div class="video-fallback" id="videoFallback"><h2>Starting cinematic...</h2><p>The video did not autoplay on this browser.</p><button id="manualPlay">▶ PLAY VIDEO</button><button id="skipVideo">CONTINUE</button></div>
+  </section>
+
+  <section id="prank" class="screen">
+    <img class="bg" src="assets/robot.webp" alt="">
+    <div class="shade"></div>
+    <div id="confetti"></div>
+    <h1 class="prank-title display">YOU GOT PRANKED 😂</h1>
+    <div class="mr-tag">ＭＲ ＲＯＢＯＴ</div>
+    <div class="socials">
+      <a class="social tiktok" href="https://www.tiktok.com/@mrrobot.1221" target="_blank" rel="noopener noreferrer"><b>♪ TIKTOK</b>@mrrobot.1221</a>
+      <a class="social snap" href="https://www.snapchat.com/add/roobot26" target="_blank" rel="noopener noreferrer"><b>👻 SNAPCHAT</b>roobot26</a>
+    </div>
+    <div class="prank-foot">JUST A PRANK · MR ROBOT · NO GAME WAS INSTALLED</div>
+  </section>
+</div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const screens = [...document.querySelectorAll('.screen')];
+  const show = id => screens.forEach(el => el.classList.toggle('on', el.id === id));
+  const app = $('#app');
+  const settings = $('#settings');
+  const video = $('#gameVideo');
+  let activeTab = 'Display';
+  let brightness = 100;
+  let masterVolume = 70;
+  let loadingStarted = false;
+  let videoFinished = false;
+  let wakeLock = null;
+
+  // Rotate the presentation to landscape on phones held upright.
+  function fitLandscape(){
+    const w = innerWidth, h = innerHeight;
+    const portrait = h > w && w < 900;
+    const W = portrait ? h : w;
+    const H = portrait ? w : h;
+    app.style.width = W + 'px';
+    app.style.height = H + 'px';
+    app.style.transformOrigin = '0 0';
+    app.style.transform = portrait ? `translateX(${w}px) rotate(90deg)` : 'none';
+    document.documentElement.style.setProperty('--u', Math.min(W,H)/100 + 'px');
+  }
+  addEventListener('resize', fitLandscape); fitLandscape();
+
+  const options = {
+    Display: [
+      {name:'Graphics Quality', values:['LOW','MEDIUM','HIGH','ULTRA'], index:2},
+      {name:'Resolution', values:['720P','1080P','1440P','4K'], index:1},
+      {name:'Frame Rate', values:['30 FPS','60 FPS','120 FPS'], index:2},
+      {name:'HDR', values:['OFF','ON'], index:1},
+      {name:'Brightness', values:['70%','85%','100%','115%','130%'], index:2}
+    ],
+    Audio: [
+      {name:'Master Volume', values:['0%','25%','50%','75%','100%'], index:3},
+      {name:'Music', values:['OFF','LOW','MEDIUM','HIGH'], index:3},
+      {name:'Sound Effects', values:['OFF','LOW','MEDIUM','HIGH'], index:3},
+      {name:'Subtitles', values:['OFF','ON'], index:1},
+      {name:'Language', values:['ENGLISH','العربية','ESPAÑOL','FRANÇAIS'], index:0}
+    ],
+    Controls: [
+      {name:'Control Method', values:['GAMEPAD','TOUCH','KEYBOARD'], index:0},
+      {name:'Controller Layout', values:['CLASSIC','ALTERNATE'], index:0},
+      {name:'Look Sensitivity', values:['1','2','3','4','5','6','7','8','9','10'], index:5},
+      {name:'Vibration', values:['OFF','ON'], index:1},
+      {name:'Aim Assist', values:['OFF','ON'], index:1}
+    ]
+  };
+
+  function drawSettings(){
+    const box = $('#settingsContent');
+    box.innerHTML = '';
+    const content = document.createElement('div');
+    content.className = activeTab === 'Controls' ? 'control-layout' : '';
+    const rows = document.createElement('div');
+    options[activeTab].forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'setting-row';
+      const label = document.createElement('span'); label.className = 'label'; label.textContent = item.name;
+      const stepper = document.createElement('div'); stepper.className = 'stepper';
+      const prev = document.createElement('button'); prev.type='button'; prev.textContent='−'; prev.setAttribute('aria-label','Previous '+item.name);
+      const value = document.createElement('strong'); value.textContent=item.values[item.index];
+      const next = document.createElement('button'); next.type='button'; next.textContent='+'; next.setAttribute('aria-label','Next '+item.name);
+      const change = delta => {
+        item.index = (item.index + delta + item.values.length) % item.values.length;
+        value.textContent = item.values[item.index];
+        if(item.name === 'Brightness'){
+          brightness = parseInt(item.values[item.index],10);
+          app.style.setProperty('--brightness', brightness/100);
+        }
+        if(item.name === 'Master Volume') masterVolume = parseInt(item.values[item.index],10);
+      };
+      prev.addEventListener('click',()=>change(-1)); next.addEventListener('click',()=>change(1));
+      stepper.append(prev,value,next); row.append(label,stepper); rows.append(row);
+    });
+    content.append(rows);
+    if(activeTab === 'Controls'){
+      const card=document.createElement('div'); card.className='controller-card';
+      card.innerHTML='<div class="controller-title">GAMEPAD LAYOUT PREVIEW</div><div class="gamepad"><div class="dpad"></div><div class="stick left"></div><div class="stick right"></div><div class="buttons"><i></i><i></i><i></i><i></i></div></div><div class="pad-caption">LEFT STICK · D-PAD · ACTION BUTTONS · RIGHT STICK</div>';
+      content.append(card);
+    }
+    box.append(content);
+    document.querySelectorAll('[data-tab]').forEach(btn=>btn.classList.toggle('selected',btn.dataset.tab===activeTab));
+  }
+  $('#settingsBtn').addEventListener('click',()=>{settings.classList.add('open');drawSettings()});
+  $('#doneBtn').addEventListener('click',()=>settings.classList.remove('open'));
+  document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{activeTab=btn.dataset.tab;drawSettings()}));
+
+  async function requestImmersive(){
+    try{if(document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen()}catch(e){}
+    try{if(screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape')}catch(e){}
+    try{wakeLock = await navigator.wakeLock?.request('screen')}catch(e){}
+  }
+
+  const stages = [
+    {at:5, title:'Connecting to game services', detail:p=>`Checking regional servers · ${Math.round(22+p*16)} ms`},
+    {at:18, title:'Downloading game files', detail:p=>`${(p*38.4).toFixed(1)} GB / 38.4 GB`},
+    {at:34, title:'Unpacking high-resolution textures', detail:p=>`Texture pack ${Math.ceil(p*286)} / 286`},
+    {at:51, title:'Compiling shaders', detail:p=>`${Math.floor(p*24180).toLocaleString()} / 24,180 shaders`},
+    {at:67, title:'Optimizing graphics settings', detail:p=>['Calibrating HDR','Balancing frame rate','Optimizing reflections','Reducing input delay'][Math.min(3,Math.floor(p*4))]},
+    {at:82, title:'Loading Leonida world map', detail:p=>['Vice City','Port Gellhorn','Grassrivers','Leonida Keys'][Math.min(3,Math.floor(p*4))]},
+    {at:94, title:'Preparing player session', detail:p=>'Loading characters and world events'},
+    {at:100, title:'Launching Grand Theft Auto VI', detail:p=>'Almost ready...'}
+  ];
+  const tips=['Tip: Use landscape mode for the best experience.','Tip: Ultra graphics selected.','Tip: Keep this page open while files are prepared.','Tip: Gamepad mode is selected in Controls.'];
+  const duration = 30000;
+
+  function startLoading(){
+    if(loadingStarted) return;
+    loadingStarted=true;
+    show('loading');
+    const start = performance.now();
+    function tick(now){
+      const progress = Math.min(1,(now-start)/duration);
+      const pct = Math.round(progress*100);
+      let stage=stages[stages.length-1], previous=0;
+      for(const s of stages){if(pct<=s.at){stage=s;break}previous=s.at}
+      const local=Math.max(0,Math.min(1,(pct-previous)/(stage.at-previous||1)));
+      $('#loadTask').textContent=stage.title;
+      $('#loadDetail').textContent=stage.detail(local);
+      $('#percent').textContent=pct+'%';
+      $('#fill').style.width=pct+'%';
+      const seconds=Math.ceil((duration-(now-start))/1000);
+      $('#timeLeft').textContent=`00:${String(Math.max(0,seconds)).padStart(2,'0')} remaining`;
+      $('#loadingTip').textContent=tips[Math.floor((now-start)/7500)%tips.length];
+      if(progress<1) requestAnimationFrame(tick);
+      else setTimeout(playCinematic,650);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  async function playCinematic(){
+    show('cinematic');
+    video.currentTime=0;
+    video.muted=true;
+    video.volume=masterVolume/100;
+    $('#soundBtn').textContent='🔇 ENABLE SOUND';
+    $('#videoFallback').classList.remove('show');
+    try{
+      await video.play();
+    }catch(e){
+      $('#videoFallback').classList.add('show');
+    }
+  }
+  function revealPrank(){
+    if(videoFinished) return;
+    videoFinished=true;
+    video.pause();
+    show('prank');
+    const area=$('#confetti');
+    for(let i=0;i<46;i++){
+      const bit=document.createElement('i');bit.className='confetti';
+      bit.style.left=(Math.random()*100)+'%';
+      bit.style.animationDuration=(2+Math.random()*3)+'s';
+      bit.style.animationDelay=(Math.random()*2)+'s';
+      bit.style.background=['#ffd86b','#ff58ad','#7deaff','#ffffff'][i%4];
+      area.append(bit);
+    }
+  }
+
+  $('#playBtn').addEventListener('click',async()=>{
+    settings.classList.remove('open');
+    await requestImmersive();
+    startLoading();
+  });
+  video.addEventListener('ended',()=>setTimeout(revealPrank,500));
+  video.addEventListener('error',()=>$('#videoFallback').classList.add('show'));
+  $('#manualPlay').addEventListener('click',()=>{video.play().then(()=>$('#videoFallback').classList.remove('show')).catch(()=>{})});
+  $('#skipVideo').addEventListener('click',revealPrank);
+  $('#soundBtn').addEventListener('click',()=>{
+    video.muted=!video.muted;
+    $('#soundBtn').textContent=video.muted?'🔇 ENABLE SOUND':'🔊 SOUND ON';
+    if(!video.muted){video.volume=masterVolume/100;video.play().catch(()=>{})}
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loadingStarted&&!videoFinished){try{wakeLock=navigator.wakeLock?.request('screen')}catch(e){}}});
+})();
+</script>
+</body>
+</html>
